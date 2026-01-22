@@ -308,9 +308,84 @@ searchInput.addEventListener('input', e => {
     render();
 });
 
+/* ---------- Footer Dynamic Features ---------- */
+function updateCurrentTime() {
+    const now = new Date();
+    const timeOptions = { 
+        weekday: 'short', 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric', 
+        hour: '2-digit', 
+        minute: '2-digit', 
+        second: '2-digit' 
+    };
+    const timeString = now.toLocaleDateString('en-US', timeOptions);
+    const timeElement = document.getElementById('current-time');
+    if (timeElement) {
+        timeElement.textContent = timeString;
+    }
+}
+
+function updateEventCountdown() {
+    // Set the event start date (first day of TechCon 2026)
+    const eventStartDate = new Date('2026-11-20T09:00:00');
+    const now = new Date();
+    const diff = eventStartDate - now;
+    
+    const countdownElement = document.getElementById('countdown');
+    if (countdownElement) {
+        if (diff <= 0) {
+            countdownElement.textContent = 'Event is Live! 🎉';
+        } else {
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            
+            if (days > 30) {
+                const months = Math.floor(days / 30);
+                countdownElement.textContent = `${months} month${months > 1 ? 's' : ''} ${days % 30} days`;
+            } else if (days > 0) {
+                countdownElement.textContent = `${days} day${days > 1 ? 's' : ''} ${hours}h`;
+            } else {
+                countdownElement.textContent = `${hours}h ${minutes}m`;
+            }
+        }
+    }
+}
+
+function startFooterUpdates() {
+    updateCurrentTime();
+    updateEventCountdown();
+    
+    // Update time every second
+    setInterval(updateCurrentTime, 1000);
+    
+    // Update countdown every minute
+    setInterval(updateEventCountdown, 60000);
+}
+
+/* ---------- Smooth Scroll for Footer Links ---------- */
+function initSmoothScroll() {
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('year').textContent = new Date().getFullYear();
     initTheme();
     render();
     startCountdownTicker();
+    startFooterUpdates();
+    initSmoothScroll();
 });
